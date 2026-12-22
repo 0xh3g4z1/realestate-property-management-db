@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}{{ 'Add to' if mode == 'insert' else 'Edit' }} {{ t.label }}{% endblock %}
+{% block body %}
+<h4>{{ 'Add a row to' if mode == 'insert' else 'Edit a row of' }} {{ t.label }}</h4>
+{% if mode == 'update' %}<p class="text-muted">Row {% for k, v in keyvals %}{{ k }} = {{ v }}{% if not loop.last %}, {% endif %}{% endfor %} (key columns cannot be changed).</p>
+{% else %}<p class="text-muted">IDENTITY columns are numbered by SQL Server. Leave a field empty for NULL, or for its DEFAULT where it has one.</p>{% endif %}
+<form method="post" class="bg-white border p-3" style="max-width:760px">
+ <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+ {% for f in fields %}{% set c = f.c %}
+ <div class="row mb-2 align-items-center">
+  <label class="col-sm-4 col-form-label col-form-label-sm" for="f_{{ c.name }}" title="{{ c.name }}">{{ nice(c.name) }}{% if not c.nullable and not (mode == 'insert' and c.default) %} <span class="text-danger">*</span>{% endif %}
+   <div class="small text-muted">{{ type_name(c.type) }}{% if f.fk %} · links to {{ nice(f.fk[1]) }}{% endif %}{% if defaults.get(c.name) %} · default {{ default_text(defaults[c.name]) }}{% endif %}</div></label>
+  <div class="col-sm-8">
+  {% if f.kind == 'password' %}<input type="password" class="form-control form-control-sm" id="f_{{ c.name }}" name="{{ c.name }}" autocomplete="new-password" placeholder="{{ 'new password (stored as a PBKDF2 hash)' if mode == 'insert' else 'leave empty to keep the current password' }}">
+  {% elif f.fk_options is not none %}<select class="form-select form-select-sm" id="f_{{ c.name }}" name="{{ c.name }}"><option value="">{{ '— NULL —' if c.nullable else '— choose —' }}</option>
+    {% for v, l in f.fk_options %}<option value="{{ v }}" {{ 'selected' if v == f.value }}>{{ l }}</option>{% endfor %}</select>
+  {% elif c.options %}<select class="form-select form-select-sm" id="f_{{ c.name }}" name="{{ c.name }}"><option value="">{{ '— default —' if c.default else ('— NULL —' if c.nullable else '— choose —') }}</option>
+    {% for v in c.options %}<option {{ 'selected' if v == f.value }}>{{ v }}</option>{% endfor %}</select>
+  {% elif f.kind == 'bit' %}<select class="form-select form-select-sm" id="f_{{ c.name }}" name="{{ c.name }}"><option value="">{{ '— default —' if c.default else '— NULL —' }}</option><option value="1" {{ 'selected' if f.value == '1' }}>1 (yes)</option><option value="0" {{ 'selected' if f.value == '0' }}>0 (no)</option></select>
+  {% elif f.kind == 'textarea' %}<textarea class="form-control form-control-sm" id="f_{{ c.name }}" name="{{ c.name }}" rows="3">{{ f.value }}</textarea>
+  {% else %}<input class="form-control form-control-sm" id="f_{{ c.name }}" name="{{ c.name }}" value="{{ f.value }}"
+    type="{{ {'int':'number','decimal':'number','date':'date','datetime':'datetime-local','time':'time'}.get(f.kind, 'text') }}"
+    {% if f.kind == 'decimal' %}step="any"{% endif %}{% if f.kind == 'text' and c.max_length > 0 %} maxlength="{{ c.max_length // 2 if c.type.startswith('n') else c.max_length }}"{% endif %}>
+  {% endif %}
+  </div>
+ </div>{% endfor %}
+ <button class="btn btn-primary btn-sm">{{ 'INSERT' if mode == 'insert' else 'UPDATE' }}</button>
+ <a class="btn btn-link btn-sm" href="{{ url_for('browse', schema=t.schema, table=t.name) }}">cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block body %}
+<h3>Real Estate / Property Management System</h3>
+<p class="text-muted">{{ ntables }} tables · {{ "{:,}".format(total) }} rows ·
+ <a href="{{ url_for('refresh') }}">refresh counts</a></p>
+<p>Pick a table to browse it (SELECT), add rows (INSERT), edit them (UPDATE) or delete them (DELETE). Every change runs as a
+ parameterized SQL statement, and the page shows the statement it ran.</p>
+{% for s, title, tables in groups %}
+ <h5 class="mt-4" id="{{ s }}">{{ title }} <span class="text-muted small">{{ tables|length }} tables</span></h5>
+ <div class="row g-2">
+ {% for t in tables %}<div class="col-6 col-md-4 col-xl-3"><a class="card card-body py-2 text-decoration-none" href="{{ url_for('browse', schema=t.schema, table=t.name) }}">
+   <span class="fw-semibold">{{ t.label }}</span><span class="small text-muted">{{ t.rows }} rows</span></a></div>{% endfor %}
+ </div>
+{% endfor %}
+<h5 class="mt-4" id="views">Ready-made views <span class="text-muted small">{{ views|length }} views · read-only · <a href="{{ url_for('security') }}">views, shortcuts and users</a></span></h5>
+<div class="row g-2">
+{% for t in views %}<div class="col-6 col-md-4 col-xl-3"><a class="card card-body py-2 text-decoration-none" href="{{ url_for('browse', schema=t.schema, table=t.name) }}">
+  <span class="fw-semibold">{{ t.label }}</span><span class="small text-muted">view · {{ module_name(t.schema) }}</span></a></div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}
+<h4>Cannot reach the database</h4><p>Server <b>{{ server }}</b>, database <b>{{ db }}</b>.</p><div class="alert alert-danger">{{ msg }}</div>
+<p>Check that the SQL Server (SQLEXPRESS) service is running, and that scripts 01 and 02 were run.</p>
+{% endblock %}

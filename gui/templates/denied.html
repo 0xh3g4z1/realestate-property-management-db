@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Permission denied{% endblock %}
+{% block body %}
+<h4>Permission denied</h4>
+<div class="alert alert-danger"><b>{{ friendly }}</b><details class="small mt-1"><summary>SQL Server's message</summary>{{ raw }}</details></div>
+<p>This is user control at work: the statement was sent to SQL Server, which refused it for this user.
+ Switch user in the "Acting as" menu, or see what each role may do on <a href="{{ url_for('security') }}">Views, shortcuts and users</a>.</p>
+{% endblock %}

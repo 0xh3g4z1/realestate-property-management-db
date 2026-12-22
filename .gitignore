@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# local settings and secrets
+.env
+*.env
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

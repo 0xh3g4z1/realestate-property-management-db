@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Delete from {{ t.label }}{% endblock %}
+{% block body %}
+<h4>Delete this row from {{ t.label }}?</h4>
+<table class="table table-sm bg-white border" style="max-width:760px">{% for k, v in row.items() %}<tr><th style="width:35%">{{ k }}</th><td>{% if v is none %}<span class="null">NULL</span>{% else %}{{ to_text(v) }}{% endif %}</td></tr>{% endfor %}</table>
+<div class="sqlbox mb-2" style="max-width:760px">{{ sql }}
+-- parameters: {% for k, v in key %}{{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</div>
+<p class="small text-muted" style="max-width:760px">If other rows still reference this one through a foreign key with NO ACTION, SQL Server will refuse.
+Rows linked with ON DELETE CASCADE are deleted with it; links with SET NULL or SET DEFAULT are changed.</p>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+ <button class="btn btn-danger btn-sm">DELETE</button> <a class="btn btn-link btn-sm" href="{{ url_for('browse', schema=t.schema, table=t.name) }}">cancel</a></form>
+{% endblock %}
